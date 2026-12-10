@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>将軍 Shogun Crown Endurance — Official Standings</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=JetBrains+Mono:wght@400;600;700&family=Noto+Serif+JP:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-ink: #0a0a0c;
+      --crimson: #d92525;
+      --gold: #d4af37;
+      --silver: #cbd5e1;
+      --bronze: #cd7f32;
+      --washi: #f4f1ea;
+    }
+    body {
+      background-color: var(--bg-ink);
+      color: var(--washi);
+      font-family: 'Rajdhani', sans-serif;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(217, 37, 37, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(212, 175, 55, 0.06) 0%, transparent 45%),
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 14px);
+    }
+    .font-cinzel { font-family: 'Cinzel', serif; }
+    .font-jp { font-family: 'Noto Serif JP', serif; }
+    .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
+    .katana-line {
+      height: 2px;
+      background: linear-gradient(90deg, transparent 0%, var(--crimson) 20%, var(--gold) 50%, var(--crimson) 80%, transparent 100%);
+      position: relative;
+    }
+    .katana-line::after {
+      content: '';
+      position: absolute;
+      top: -3px;
+      left: 50%;
+      transform: translateX(-50%) rotate(45deg);
+      width: 8px;
+      height: 8px;
+      background: var(--gold);
+      box-shadow: 0 0 10px var(--gold);
+    }
+    .hanko-stamp {
+      border: 2px solid var(--crimson);
+      color: var(--crimson);
+      background: rgba(217, 37, 37, 0.08);
+      box-shadow: inset 0 0 8px rgba(217, 37, 37, 0.25);
+      text-shadow: 0 0 6px rgba(217, 37, 37, 0.4);
+    }
+    .ronin-panel {
+      background: linear-gradient(180deg, rgba(23, 23, 29, 0.94) 0%, rgba(15, 15, 19, 0.98) 100%);
+      border: 1px solid rgba(212, 175, 55, 0.22);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+    .rank-1-row {
+      background: linear-gradient(90deg, rgba(212, 175, 55, 0.14) 0%, rgba(23, 23, 29, 0.6) 45%, transparent 100%);
+      border-left: 3px solid var(--gold);
+    }
+    .rank-2-row {
+      background: linear-gradient(90deg, rgba(203, 213, 225, 0.09) 0%, rgba(23, 23, 29, 0.5) 45%, transparent 100%);
+      border-left: 3px solid var(--silver);
+    }
+    .rank-3-row {
+      background: linear-gradient(90deg, rgba(205, 127, 50, 0.1) 0%, rgba(23, 23, 29, 0.5) 45%, transparent 100%);
+      border-left: 3px solid var(--bronze);
+    }
+    .rank-other-row { border-left: 3px solid rgba(255, 255, 255, 0.08); }
+    .sticky-rank { position: sticky; left: 0; z-index: 20; background-color: #131318; }
+    .sticky-driver { position: sticky; left: 60px; z-index: 20; background-color: #131318; box-shadow: 6px 0 14px rgba(0, 0, 0, 0.45); }
+    .sticky-total { position: sticky; right: 0; z-index: 20; background-color: #131318; box-shadow: -6px 0 14px rgba(0, 0, 0, 0.45); }
+    thead .sticky-rank, thead .sticky-driver, thead .sticky-total { background-color: #0d0d11; z-index: 30; }
+    #sakura-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+  </style>
+</head>
+<body class="min-h-screen relative selection:bg-red-700 selection:text-white">
+  <canvas id="sakura-canvas"></canvas>
+  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0 select-none flex items-center justify-between px-8 opacity-[0.035]">
+    <span class="font-jp font-black text-[18rem] leading-none text-red-500">将軍</span>
+    <span class="font-jp font-black text-[18rem] leading-none text-amber-400">王冠</span>
+  </div>
+  <div class="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <header class="ronin-panel rounded-xl p-5 sm:p-7 mb-6 relative overflow-hidden">
+      <div class="absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-red-600 rounded-tl-lg"></div>
+      <div class="absolute top-0 right-0 w-4 h-4 border-t-2 border-r-2 border-amber-500 rounded-tr-lg"></div>
+      <div class="absolute bottom-0 left-0 w-4 h-4 border-b-2 border-l-2 border-amber-500 rounded-bl-lg"></div>
+      <div class="absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2 border-red-600 rounded-br-lg"></div>
+      <div class="flex items-start sm:items-center gap-4">
+        <div class="hanko-stamp rounded-lg w-14 h-14 sm:w-16 sm:h-16 flex flex-col items-center justify-center shrink-0 rotate-[-2deg]">
+          <span class="font-jp font-black text-xl sm:text-2xl leading-none">将軍</span>
+          <span class="text-[9px] font-mono-tech tracking-widest uppercase mt-0.5">JDM SPEC</span>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-1">
+            <span class="px-2 py-0.5 text-[11px] font-mono-tech uppercase tracking-widest bg-red-600/20 text-red-400 border border-red-600/40 rounded">JAPANESE ROAD CARS • 700 PP SPEC</span>
+            <span class="text-xs text-stone-400 font-mono-tech uppercase">SEASON I • GRAN TURISMO</span>
+          </div>
+          <h1 class="font-cinzel text-2xl sm:text-4xl font-black tracking-wider text-stone-100 uppercase">
+            Shogun <span class="text-red-500">Crown</span> Endurance
+          </h1>
+          <p class="text-stone-400 text-sm sm:text-base mt-0.5">Japanese Road Car Endurance Series</p>
+        </div>
+      </div>
+      <div class="katana-line mt-5"></div>
+    </header>
+
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+      <section class="xl:col-span-9 ronin-panel rounded-xl overflow-hidden">
+        <div class="px-5 py-3.5 bg-gradient-to-r from-red-950/50 via-stone-900/80 to-stone-900/40 border-b border-stone-800 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <h2 class="font-cinzel text-base sm:text-lg font-bold tracking-wider text-stone-100 uppercase">Championship Standings</h2>
+          </div>
+          <span class="text-xs font-mono-tech text-stone-400">ROUND 1 • RED BULL RING</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead><tr id="table-head-row" class="bg-black/50 text-stone-400 text-xs font-mono-tech uppercase tracking-wider border-b border-stone-800"></tr></thead>
+            <tbody id="standings-tbody" class="divide-y divide-stone-800/70"></tbody>
+          </table>
+        </div>
+        <div class="px-5 py-3 bg-black/30 border-t border-stone-800/80 flex flex-wrap items-center justify-between gap-2 text-xs text-stone-400">
+          <div class="flex items-center gap-2">
+            <span class="inline-block w-2 h-2 bg-amber-400 rotate-45"></span>
+            <span>Scores with fastest lap bonus are formatted as <strong class="text-amber-300 font-mono-tech">Pts + 3</strong> (Championship Points + Fastest Lap Bonus).</span>
+          </div>
+          <span class="font-mono-tech text-stone-500">1 ROUND SCHEDULED</span>
+        </div>
+      </section>
+
+      <aside class="xl:col-span-3 ronin-panel rounded-xl p-5 relative overflow-hidden">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <span class="text-[10px] font-mono-tech uppercase tracking-widest text-red-400 block">Bushido Code</span>
+            <h3 class="font-cinzel text-lg font-bold text-stone-100 uppercase tracking-wide">Points System</h3>
+          </div>
+          <span class="font-jp text-2xl font-black text-amber-500/40 select-none">掟</span>
+        </div>
+        <div class="katana-line mb-4"></div>
+        <div id="points-reference-list" class="space-y-2 mb-5"></div>
+        <div class="p-3.5 rounded-lg bg-gradient-to-br from-red-950/60 to-amber-950/30 border border-amber-500/35">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-mono-tech font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5"><span>⚡</span> Fastest Lap Bonus</span>
+            <span class="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 text-amber-300 font-mono-tech font-bold text-xs">+3 PTS</span>
+          </div>
+          <p class="text-xs text-stone-300 leading-relaxed">Awarded for the fastest lap of each round, displayed as <span class="text-amber-300 font-mono-tech">Pts + 3</span> in the round column and logged in the Fastest Laps table below.</p>
+        </div>
+      </aside>
+    </div>
+
+    <section class="ronin-panel rounded-xl p-5 sm:p-6 mt-6 relative overflow-hidden">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+        <div class="flex items-center gap-3">
+          <div class="hanko-stamp rounded-md w-9 h-9 flex items-center justify-center shrink-0">
+            <span class="font-jp font-black text-base leading-none">戦場</span>
+          </div>
+          <div>
+            <span class="text-[10px] font-mono-tech uppercase tracking-widest text-amber-400 block">Track &amp; Race Conditions</span>
+            <h2 class="font-cinzel text-base sm:text-lg font-bold tracking-wider text-stone-100 uppercase">Round Lobby &amp; Track Settings</h2>
+          </div>
+        </div>
+        <div id="round-info-tabs" class="flex flex-wrap items-center gap-1.5"></div>
+      </div>
+      <div class="katana-line mb-5"></div>
+      <div id="round-info-display"></div>
+    </section>
+
+    <section class="ronin-panel rounded-xl overflow-hidden mt-6">
+      <div class="px-5 py-3.5 bg-gradient-to-r from-red-950/50 via-stone-900/80 to-stone-900/40 border-b border-stone-800 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="text-red-500 text-base">⏱</span>
+          <h2 class="font-cinzel text-base sm:text-lg font-bold tracking-wider text-stone-100 uppercase">Top 3 Qualifiers — Blistering Hot Laps</h2>
+        </div>
+        <span class="text-xs font-mono-tech text-red-400">P1 POLE • P2 • P3 PER ROUND</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-black/50 text-stone-400 text-xs font-mono-tech uppercase tracking-wider border-b border-stone-800">
+              <th class="py-3 px-4 w-24">Round</th>
+              <th class="py-3 px-4 min-w-[140px]">Circuit / Event</th>
+              <th class="py-3 px-4 min-w-[210px] text-amber-400">🥇 P1 Pole Position</th>
+              <th class="py-3 px-4 min-w-[210px] text-slate-300">🥈 P2 Qualifier</th>
+              <th class="py-3 px-4 min-w-[210px] text-amber-600">🥉 P3 Qualifier</th>
+            </tr>
+          </thead>
+          <tbody id="qualifiers-tbody" class="divide-y divide-stone-800/70"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="ronin-panel rounded-xl p-5 sm:p-6 mt-6 relative overflow-hidden">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-3">
+          <div class="hanko-stamp rounded-md w-9 h-9 flex items-center justify-center shrink-0">
+            <span class="font-jp font-black text-base leading-none">規則</span>
+          </div>
+          <div>
+            <span class="text-[10px] font-mono-tech uppercase tracking-widest text-red-400 block">Technical &amp; Sporting Code</span>
+            <h2 class="font-cinzel text-base sm:text-lg font-bold tracking-wider text-stone-100 uppercase">Championship Regulations &amp; Car Rules</h2>
+          </div>
+        </div>
+        <span class="hidden sm:inline-block font-mono-tech text-xs text-amber-400/90 border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 rounded">700 PP • 425 BHP • 1132 KG MIN</span>
+      </div>
+      <div class="katana-line mb-5"></div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="p-4 rounded-lg bg-black/35 border border-stone-800">
+          <div class="flex items-center gap-2 mb-1.5">
+            <span class="font-mono-tech text-xs font-bold px-2 py-0.5 rounded bg-red-600/20 text-red-400 border border-red-600/40">01</span>
+            <h3 class="font-cinzel text-sm font-bold uppercase tracking-wide text-stone-100">Car Spec: 700 PP / 425 BHP / 1132 kg</h3>
+          </div>
+          <p class="text-sm text-stone-300 leading-relaxed">Only <strong class="text-amber-300">Japanese Road Cars</strong> are eligible. Upgrades are open within strict limits: <strong class="text-amber-300 font-mono-tech">700 PP</strong> max, <strong class="text-amber-300 font-mono-tech">425 BHP</strong> max power output, and <strong class="text-amber-300 font-mono-tech">1,132 kg</strong> minimum car weight.</p>
+        </div>
+        <div class="p-4 rounded-lg bg-black/35 border border-stone-800">
+          <div class="flex items-center gap-2 mb-1.5">
+            <span class="font-mono-tech text-xs font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">02</span>
+            <h3 class="font-cinzel text-sm font-bold uppercase tracking-wide text-stone-100">Success Ballast (Top 5 Finishers)</h3>
+          </div>
+          <p class="text-sm text-stone-300 leading-relaxed">To prevent car domination, ballast is added to the top 5 finishers for subsequent rounds: <strong class="text-amber-300 font-mono-tech">P1 +12 kg</strong>, <strong class="text-amber-300 font-mono-tech">P2 +10 kg</strong>, <strong class="text-amber-300 font-mono-tech">P3 +8 kg</strong>, <strong class="text-amber-300 font-mono-tech">P4 +6 kg</strong>, <strong class="text-amber-300 font-mono-tech">P5 +4 kg</strong>.</p>
+        </div>
+        <div class="p-4 rounded-lg bg-black/35 border border-stone-800">
+          <div class="flex items-center gap-2 mb-1.5">
+            <span class="font-mono-tech text-xs font-bold px-2 py-0.5 rounded bg-red-600/20 text-red-400 border border-red-600/40">03</span>
+            <h3 class="font-cinzel text-sm font-bold uppercase tracking-wide text-stone-100">Season Car Lock &amp; Change Rule</h3>
+          </div>
+          <p class="text-sm text-stone-300 leading-relaxed">Once selected, your car must be used for the <strong class="text-stone-100">entire series</strong>. A car change is only permitted after completing <strong class="text-amber-300">3 races</strong> if unsatisfied with performance.</p>
+        </div>
+        <div class="p-4 rounded-lg bg-black/35 border border-stone-800">
+          <div class="flex items-center gap-2 mb-1.5">
+            <span class="font-mono-tech text-xs font-bold px-2 py-0.5 rounded bg-red-600/20 text-red-400 border border-red-600/40">04</span>
+            <h3 class="font-cinzel text-sm font-bold uppercase tracking-wide text-stone-100">No Duplicate Grid (Max 2 Same Variant)</h3>
+          </div>
+          <p class="text-sm text-stone-300 leading-relaxed">Maximum <strong class="text-amber-300">2 of the exact same make/variant</strong> allowed (e.g., max two <em>GR Supra RZ '20</em>, never 3). Different variants of the same model are allowed (e.g., <em>Supra 3.0GT Turbo A '88</em> / <em>Supra RZ '97</em> / <em>GR Supra RZ '20</em>).</p>
+        </div>
+        <div class="p-4 rounded-lg bg-black/35 border border-stone-800">
+          <div class="flex items-center gap-2 mb-1.5">
+            <span class="font-mono-tech text-xs font-bold px-2 py-0.5 rounded bg-red-600/25 text-red-400 border border-red-500/50">05</span>
+            <h3 class="font-cinzel text-sm font-bold uppercase tracking-wide text-stone-100">Bodywork &amp; Prohibited Upgrades</h3>
+          </div>
+          <p class="text-sm text-stone-300 leading-relaxed"><strong class="text-emerald-400">Wide Body</strong> modifications are permitted. <strong class="text-red-400">Nitrous</strong> and <strong class="text-red-400">Engine Swaps</strong> are strictly prohibited across all rounds.</p>
+        </div>
+        <div class="p-4 rounded-lg bg-black/35 border border-stone-800">
+          <div class="flex items-center gap-2 mb-1.5">
+            <span class="font-mono-tech text-xs font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">06</span>
+            <h3 class="font-cinzel text-sm font-bold uppercase tracking-wide text-stone-100">Tyre Compounds</h3>
+          </div>
+          <p class="text-sm text-stone-300 leading-relaxed"><strong class="text-amber-300">All Racing Tyre Compounds</strong> (RH / RM / RS / IM / W) are allowed in both <strong class="text-stone-100">Qualifying</strong> and <strong class="text-stone-100">Race</strong> sessions.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const CHAMPIONSHIP_META = {
+  "badgeText": "JAPANESE ROAD CARS • 700 PP SPEC",
+  "subtitle": "SEASON I • GRAN TURISMO",
+  "titlePrefix": "Shogun",
+  "titleAccent": "Crown",
+  "titleSuffix": "Endurance",
+  "tagline": "Japanese Road Car Endurance Series",
+  "statusBadge": "ROUND 1 • RED BULL RING",
+  "fastestLapBonus": 3
+};
+    const ROUNDS = [
+  {
+    "id": "r_1796914637827",
+    "code": "R1",
+    "track": "Daytona Road Course",
+    "settings": {
+      "fuel": "6x",
+      "tyre": "2x",
+      "weather": "S01 / Clear / Dry",
+      "penalty": "Strong Shortcut Penalty, Pit-lane cutting Penalty ON, Flag Rules On, Wall Collision Penalty Weak",
+      "custom": [
+        {
+          "label": "SLIPSTREAM",
+          "value": "Strong"
+        },
+        {
+          "label": "Mechanical Damage",
+          "value": "Heavy"
+        },
+        {
+          "label": "Ghosting",
+          "value": "Off"
+        },
+        {
+          "label": "Grip Reduction Off Track",
+          "value": "Real"
+        },
+        {
+          "label": "Race Date / Time",
+          "value": "13th Dec 2026 - Sunday"
+        }
+      ]
+    }
+  }
+];
+    const DRIVERS = [
+  {
+    "id": "thunderbolt8715",
+    "name": "Thunderbolt8715",
+    "car": "Yet to be decided",
+    "scores": {}
+  },
+  {
+    "id": "saura_racing",
+    "name": "Saura Racing (Saurabh)",
+    "car": "Yet to be decided",
+    "scores": {}
+  },
+  {
+    "id": "driver_1796916745389",
+    "name": "Powered_Standby2 (Teja)",
+    "car": "Yet to be decided",
+    "scores": {}
+  },
+  {
+    "id": "driver_1796917202277",
+    "name": "Blackfin_86 (Vinit)",
+    "car": "Yet to be decided",
+    "scores": {}
+  },
+  {
+    "id": "driver_1796917359171",
+    "name": "Tyson",
+    "car": "Yet to be decided",
+    "scores": {}
+  },
+  {
+    "id": "driver_1796917390124",
+    "name": "Ganesh",
+    "car": "Yet to be decided",
+    "scores": {}
+  },
+  {
+    "id": "driver_1796917552841",
+    "name": "Bharat Iyer",
+    "car": "Yet to be decided",
+    "scores": {}
+  }
+];
+    const QUALIFIERS = {
+  "r_1796914637827": [
+    null,
+    null,
+    null
+  ]
+};
+    const POINTS_SCALE = [{"pos":"1st Place","kanji":"壱","pts":35,"style":"text-amber-400 border-amber-500/40 bg-amber-500/10"},{"pos":"2nd Place","kanji":"弐","pts":30,"style":"text-slate-200 border-slate-400/40 bg-slate-400/10"},{"pos":"3rd Place","kanji":"参","pts":25,"style":"text-amber-600 border-amber-700/40 bg-amber-700/10"},{"pos":"4th Place","kanji":"四","pts":20,"style":"text-stone-300 border-stone-700 bg-stone-900/60"},{"pos":"5th Place","kanji":"五","pts":15,"style":"text-stone-300 border-stone-700 bg-stone-900/60"},{"pos":"6th Place","kanji":"六","pts":10,"style":"text-stone-300 border-stone-700 bg-stone-900/60"},{"pos":"7th Place","kanji":"七","pts":5,"style":"text-stone-300 border-stone-700 bg-stone-900/60"}];
+    let activeRoundId = ROUNDS[0] ? ROUNDS[0].id : null;
+
+    function esc(v) {
+      if (v === null || v === undefined) return '';
+      return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function renderRoundSettingsSection() {
+      const tabsEl = document.getElementById('round-info-tabs');
+      const displayEl = document.getElementById('round-info-display');
+      if (!tabsEl || !displayEl) return;
+
+      tabsEl.innerHTML = ROUNDS.map(r => {
+        const active = r.id === activeRoundId;
+        return `<button type="button" onclick="selectRoundTab('${esc(r.id)}')" class="px-3 py-1.5 rounded-lg font-mono-tech text-xs font-bold transition cursor-pointer border ${active ? 'bg-red-600 text-white border-red-400 shadow-md shadow-red-950/60' : 'bg-stone-900/90 text-stone-400 border-stone-800 hover:border-amber-500/40 hover:text-stone-200'}">${esc(r.code)}: ${esc(r.track)}</button>`;
+      }).join('');
+
+      const round = ROUNDS.find(r => r.id === activeRoundId) || ROUNDS[0];
+      if (!round) return;
+      const s = round.settings || {};
+      const cards = [
+        { label: 'Circuit / Venue', value: round.track || 'TBD', accent: 'text-stone-100', icon: '🏁' },
+        { label: 'Fuel Consumption', value: s.fuel || 'Not Set', accent: 'text-amber-300', icon: '⛽' },
+        { label: 'Tyre Wear / Deg', value: s.tyre || 'Not Set', accent: 'text-amber-300', icon: '🛞' },
+        { label: 'Weather & Time', value: s.weather || 'Not Set', accent: 'text-sky-300', icon: '🌦' },
+        { label: 'Penalty Settings', value: s.penalty || 'Not Set', accent: 'text-red-400', icon: '⚖' }
+      ];
+      if (Array.isArray(s.custom)) {
+        s.custom.forEach(c => cards.push({ label: c.label || 'Setting', value: c.value || '—', accent: 'text-emerald-300', icon: '📋' }));
+      }
+      displayEl.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">${cards.map(c => `<div class="p-3.5 rounded-lg bg-black/40 border border-stone-800/90"><div class="flex items-center justify-between gap-2 mb-1"><span class="text-[11px] font-mono-tech uppercase tracking-wider text-stone-400">${esc(c.label)}</span><span class="text-sm">${c.icon}</span></div><div class="font-mono-tech font-bold text-sm sm:text-base ${c.accent} break-words">${esc(c.value)}</div></div>`).join('')}</div>`;
+    }
+
+    function selectRoundTab(id) {
+      activeRoundId = id;
+      renderRoundSettingsSection();
+    }
+
+    function renderAllReadOnly() {
+      renderRoundSettingsSection();
+      document.getElementById('points-reference-list').innerHTML = POINTS_SCALE.map(i => `
+        <div class="flex items-center justify-between px-3 py-2 rounded-lg border ${i.style}">
+          <div class="flex items-center gap-2.5"><span class="font-jp font-bold text-sm opacity-80">${i.kanji}</span><span class="text-sm font-semibold text-stone-200">${i.pos}</span></div>
+          <span class="font-mono-tech font-bold text-sm">${i.pts} <span class="text-[10px] opacity-75">PTS</span></span>
+        </div>`).join('');
+
+      document.getElementById('table-head-row').innerHTML = `
+        <th class="py-3.5 px-3 w-[60px] text-center sticky-rank">Rank</th>
+        <th class="py-3.5 px-4 min-w-[230px] sticky-driver">Driver &amp; Machine</th>
+        ${ROUNDS.map(r => `<th class="py-3 px-2.5 text-center min-w-[88px]"><div class="flex flex-col items-center"><span class="font-bold text-stone-200 text-xs uppercase">${esc(r.code)}</span><span class="text-[10px] text-stone-400 font-normal truncate max-w-[92px]">${esc(r.track)}</span></div></th>`).join('')}
+        <th class="py-3.5 px-4 text-right min-w-[105px] text-amber-400 sticky-total">Total Pts</th>`;
+
+      const ranked = DRIVERS.map(driver => {
+        let total = 0;
+        const rTotals = {};
+        ROUNDS.forEach(r => {
+          const e = driver.scores ? driver.scores[r.id] : null;
+          const base = (e && typeof e.points === 'number') ? e.points : null;
+          const hasFl = Boolean(e && e.fastestLap && e.fastestLap.time);
+          const bonus = hasFl ? CHAMPIONSHIP_META.fastestLapBonus : 0;
+          if (base !== null || hasFl) {
+            const baseVal = base || 0;
+            const sum = baseVal + bonus;
+            rTotals[r.id] = {
+              display: hasFl ? `${baseVal} + ${bonus}` : String(baseVal),
+              hasFl
+            };
+            total += sum;
+          } else {
+            rTotals[r.id] = { display: '—', hasFl: false };
+          }
+        });
+        return { driver, total, rTotals };
+      }).sort((a, b) => b.total - a.total);
+
+      document.getElementById('standings-tbody').innerHTML = ranked.map((item, idx) => {
+        const rank = idx + 1;
+        const rowClass = rank === 1 ? 'rank-1-row' : rank === 2 ? 'rank-2-row' : rank === 3 ? 'rank-3-row' : 'rank-other-row';
+        const badge = rank === 1
+          ? '<div class="w-8 h-8 mx-auto rounded-lg bg-gradient-to-br from-amber-400 to-amber-600 text-stone-950 font-cinzel font-black text-base flex items-center justify-center shadow-md shadow-amber-500/30">1</div>'
+          : rank === 2
+          ? '<div class="w-8 h-8 mx-auto rounded-lg bg-gradient-to-br from-slate-200 to-slate-400 text-stone-950 font-cinzel font-black text-base flex items-center justify-center shadow-md">2</div>'
+          : rank === 3
+          ? '<div class="w-8 h-8 mx-auto rounded-lg bg-gradient-to-br from-amber-600 to-amber-800 text-stone-100 font-cinzel font-black text-base flex items-center justify-center shadow-md">3</div>'
+          : `<span class="font-mono-tech font-bold text-stone-400 text-base">${rank}</span>`;
+
+        return `<tr class="${rowClass}">
+          <td class="py-3.5 px-3 text-center align-middle sticky-rank">${badge}</td>
+          <td class="py-3.5 px-4 align-middle sticky-driver">
+            <div class="flex flex-col">
+              <div class="flex items-center gap-2"><span class="inline-block w-1.5 h-4 rounded-sm ${rank === 1 ? 'bg-amber-400' : 'bg-red-600'} shrink-0"></span><span class="font-bold text-base sm:text-lg text-stone-100 tracking-wide">${esc(item.driver.name)}</span></div>
+              <div class="pl-3.5 text-xs sm:text-sm text-stone-400 font-medium">${esc(item.driver.car)}</div>
+            </div>
+          </td>
+          ${ROUNDS.map(r => {
+            const c = item.rTotals[r.id];
+            return `<td class="py-3.5 px-2.5 text-center align-middle whitespace-nowrap"><span class="font-mono-tech font-bold text-sm sm:text-base ${c.hasFl ? 'text-amber-300' : (c.display === '—' ? 'text-stone-600' : 'text-stone-200')}">${esc(c.display)}</span></td>`;
+          }).join('')}
+          <td class="py-3.5 px-4 text-right align-middle sticky-total"><div class="inline-flex flex-col items-end"><span class="font-mono-tech font-black text-xl sm:text-2xl ${rank === 1 ? 'text-amber-400' : 'text-stone-100'}">${item.total}</span><span class="text-[10px] font-mono-tech uppercase tracking-widest text-stone-500">PTS</span></div></td>
+        </tr>`;
+      }).join('');
+
+      document.getElementById('fastest-laps-tbody').innerHTML = ROUNDS.map(r => {
+        const holder = DRIVERS.find(d => d.scores && d.scores[r.id] && d.scores[r.id].fastestLap && d.scores[r.id].fastestLap.time);
+        if (holder) {
+          return `<tr class="bg-amber-500/[0.04]">
+            <td class="py-3 px-4 font-mono-tech font-bold text-xs text-red-400 uppercase">${esc(r.code)}</td>
+            <td class="py-3 px-4 text-sm font-semibold text-stone-200">${esc(r.track)}</td>
+            <td class="py-3 px-4 text-sm font-bold text-stone-100">${esc(holder.name)}</td>
+            <td class="py-3 px-4 text-sm text-stone-400">${esc(holder.car)}</td>
+            <td class="py-3 px-4 text-center"><span class="px-2.5 py-1 rounded bg-stone-900 border border-amber-500/40 font-mono-tech font-bold text-xs text-amber-300">⚡ ${esc(holder.scores[r.id].fastestLap.time)}</span></td>
+            <td class="py-3 px-4 text-right font-mono-tech font-bold text-xs text-amber-400">+${CHAMPIONSHIP_META.fastestLapBonus} PTS</td>
+          </tr>`;
+        }
+        return `<tr class="text-stone-500">
+          <td class="py-2.5 px-4 font-mono-tech font-semibold text-xs">${esc(r.code)}</td>
+          <td class="py-2.5 px-4 text-sm">${esc(r.track)}</td>
+          <td class="py-2.5 px-4 text-xs font-mono-tech italic text-stone-600">Pending</td>
+          <td class="py-2.5 px-4 text-xs text-stone-600">—</td>
+          <td class="py-2.5 px-4 text-center font-mono-tech text-xs text-stone-600">—</td>
+          <td class="py-2.5 px-4 text-right font-mono-tech text-xs text-stone-600">—</td>
+        </tr>`;
+      }).join('');
+
+      document.getElementById('qualifiers-tbody').innerHTML = ROUNDS.map(r => {
+        const slots = (QUALIFIERS && QUALIFIERS[r.id]) || [null, null, null];
+        const cells = [0, 1, 2].map(posIdx => {
+          const entry = slots[posIdx];
+          const driver = entry && entry.driverId ? DRIVERS.find(d => d.id === entry.driverId) : null;
+          if (driver) {
+            const accent = posIdx === 0 ? 'border-amber-500/40 bg-amber-500/[0.06]' : posIdx === 1 ? 'border-slate-400/30 bg-slate-400/[0.04]' : 'border-amber-700/35 bg-amber-700/[0.05]';
+            const tColor = posIdx === 0 ? 'text-amber-300' : posIdx === 1 ? 'text-slate-200' : 'text-amber-500';
+            const tBadge = (entry && entry.time) ? `<span class="font-mono-tech font-bold text-xs ${tColor} shrink-0">${esc(entry.time)}</span>` : '';
+            return `<td class="py-3 px-4 align-middle"><div class="p-2 rounded-lg border ${accent} flex items-center justify-between gap-2"><div class="min-w-0"><div class="font-bold text-sm text-stone-100 truncate">${esc(driver.name)}</div><div class="text-xs text-stone-400 truncate">${esc(driver.car)}</div></div>${tBadge}</div></td>`;
+          }
+          return '<td class="py-3 px-4 align-middle"><span class="text-xs font-mono-tech italic text-stone-600">— Pending —</span></td>';
+        }).join('');
+        return `<tr><td class="py-3 px-4 font-mono-tech font-bold text-xs text-red-400 uppercase">${esc(r.code)}</td><td class="py-3 px-4 text-sm font-semibold text-stone-200">${esc(r.track)}</td>${cells}</tr>`;
+      }).join('');
+    }
+
+    window.onload = function() {
+      renderAllReadOnly();
+      const canvas = document.getElementById('sakura-canvas');
+      const ctx = canvas.getContext('2d');
+      const resize = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; };
+      resize();
+      window.addEventListener('resize', resize);
+      const particles = Array.from({ length: 28 }, () => ({
+        x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+        size: 3 + Math.random() * 4, speedX: -0.4 - Math.random() * 0.7, speedY: 0.4 + Math.random() * 0.8,
+        angle: Math.random() * Math.PI * 2, spin: (Math.random() - 0.5) * 0.03, isEmber: Math.random() > 0.65
+      }));
+      (function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.x += p.speedX + Math.sin(p.angle) * 0.3; p.y += p.speedY; p.angle += p.spin;
+          if (p.y > canvas.height + 10) { p.y = -10; p.x = Math.random() * canvas.width; }
+          if (p.x < -10) p.x = canvas.width + 10;
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.angle);
+          ctx.fillStyle = p.isEmber ? 'rgba(217, 37, 37, 0.35)' : 'rgba(244, 180, 195, 0.16)';
+          ctx.beginPath();
+          if (p.isEmber) ctx.arc(0, 0, p.size * 0.5, 0, Math.PI * 2);
+          else ctx.ellipse(0, 0, p.size, p.size * 0.55, 0, 0, Math.PI * 2);
+          ctx.fill(); ctx.restore();
+        });
+        requestAnimationFrame(animate);
+      })();
+    };
+  </script>
+</body>
+</html>
